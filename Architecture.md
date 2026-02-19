@@ -3,11 +3,12 @@
 ## Message flow
 
 ```
-signal-cli (subprocess)
+signal-cli backend (subprocess or JSON-RPC)
        │
        ▼
-  SignalCli.receive()          signal_bot/signal_cli.py
-       │  parses JSON → list[Message]
+  backend.receive()            signal_bot/signal_cli.py
+       │  or                   signal_bot/signal_cli_jsonrpc.py
+       │  parses → list[Message]
        ▼
   Bot.process_messages()       signal_bot/bot.py
        │
@@ -26,24 +27,36 @@ signal-cli (subprocess)
        │       └─ active_app.handle(body, sender)
        │
        └─ _send_response() if response
-               ├─ SignalCli.send()        signal_bot/signal_cli.py
+               ├─ backend.send()          signal_bot/signal_cli.py
                └─ log_message(outgoing)  signal_bot/logging.py
 ```
+
+## Backends
+
+Two interchangeable backends implement the same `send(recipient, body)` / `receive() -> list[Message]` interface. The backend is chosen at startup based on `SIGNAL_CLI_MODE`.
+
+| Backend | Module | When to use |
+|---|---|---|
+| `SignalCli` | `signal_cli.py` | Default. Calls signal-cli as a subprocess. Used for local/systemd deployments. |
+| `SignalCliJsonRpc` | `signal_cli_jsonrpc.py` | JSON-RPC over TCP. Used for Docker Compose, where signal-cli runs as a separate container in daemon mode. |
+
+`Bot` accepts a `backend` parameter so either can be injected. `create_bot()` in `main.py` constructs the appropriate one based on config.
 
 ## Module responsibilities
 
 | Module | Responsibility |
 |---|---|
-| `signal_cli.py` | Wraps `signal-cli` subprocess calls. `receive()` parses NDJSON output into `Message` objects; `send()` dispatches outgoing messages. |
+| `signal_cli.py` | Subprocess backend. Wraps signal-cli calls; `receive()` parses NDJSON output into `Message` objects. |
+| `signal_cli_jsonrpc.py` | JSON-RPC backend. Connects to signal-cli daemon over TCP; same `send`/`receive` interface. |
 | `message.py` | `Message` dataclass (sender, recipient, body, direction, timestamp) and `Direction` enum. |
 | `parser.py` | `parse_command(body)` - detects `/command args` syntax and returns a `ParsedCommand(command, args)` or `None`. |
 | `registry.py` | `AppRegistry` - maps command names to `CommandApp` instances. Raises `ValueError` on duplicate registration. |
 | `router.py` | `route_command(body, registry, sender)` - calls the parser and dispatches to the matched app. Returns `None` for non-commands or unknown commands. |
 | `app_interface.py` | `CommandApp` abstract base class that all apps must subclass. |
-| `bot.py` | `Bot` - top-level orchestrator. Owns `SignalCli`, `AppRegistry`, the mode state dict, and the log directory. |
+| `bot.py` | `Bot` - top-level orchestrator. Owns the backend, `AppRegistry`, the mode state dict, and the log directory. |
 | `logging.py` | `log_message(message, log_dir)` - appends a timestamped line to a daily `.txt` file. |
 | `config.py` | `Config` dataclass + `load_config()` - reads `.env` and environment variables. |
-| `main.py` | `create_bot()`, `run()`, `run_cli()` - wires everything together and starts the poll loop or interactive CLI. |
+| `main.py` | `create_bot()`, `run()`, `run_cli()` - wires everything together, picks the backend, and starts the poll loop or interactive CLI. |
 
 ## Mode system
 
@@ -69,6 +82,6 @@ Two separate logging mechanisms co-exist:
 | Message logging | Records every incoming/outgoing `Message` to daily `.txt` files in `LOG_DIR` | `signal_bot/logging.py` |
 | Debug logging | Python stdlib `logging` at `DEBUG`/`WARNING` level throughout the codebase; enabled with `--debug` or `DEBUG=true` | All modules via `logging.getLogger(__name__)` |
 
-## Adding a new module
+## Adding a new app
 
 The core bot (`bot.py`, `router.py`, `main.py`) does not need to change when adding a new app. The only required touch point is registering the new app in `create_bot()` in `main.py`. See [[Developing a New App]] for the full walkthrough.

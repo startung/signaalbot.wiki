@@ -16,6 +16,9 @@ cp .env.example .env
 | `DATA_DIR` | `data` | No | Directory where apps store persistent data (e.g. `/date` defaults). Created automatically if it doesn't exist. |
 | `ALLOWED_SENDERS` | (all allowed) | No | Comma-separated list of phone numbers allowed to use the bot. Leave empty to allow all senders. Messages from unlisted numbers are logged to `LOG_DIR/unauthorized/` and dropped. |
 | `DEBUG` | `false` | No | Set to `true` or `1` to enable DEBUG-level logging. Can also be enabled at runtime with the `--debug` flag. |
+| `SIGNAL_CLI_MODE` | `subprocess` | No | Backend mode: `subprocess` (default, signal-cli called directly) or `jsonrpc` (signal-cli daemon over TCP, used for Docker). |
+| `SIGNAL_CLI_HOST` | `localhost` | No | Hostname of the signal-cli JSON-RPC daemon. Used when `SIGNAL_CLI_MODE=jsonrpc`. |
+| `SIGNAL_CLI_PORT` | `7583` | No | Port of the signal-cli JSON-RPC daemon. Used when `SIGNAL_CLI_MODE=jsonrpc`. |
 
 ## signal-cli setup
 
@@ -69,6 +72,70 @@ signal-cli link -n "signaalbot"
 signal-cli -a +YOUR_PHONE_NUMBER send -m "Hello from signal-cli!" +RECIPIENT_NUMBER
 signal-cli -a +YOUR_PHONE_NUMBER receive
 ```
+
+## Deployment with Docker Compose
+
+The recommended way to deploy Signaalbot in production. Runs signaalbot and signal-cli as separate containers, communicating over JSON-RPC. Pre-built images are published to Docker Hub, so no build step is required.
+
+### Quick install (pre-built images)
+
+You only need two files - no need to clone the repo:
+
+```bash
+# Download the compose file
+curl -O https://raw.githubusercontent.com/startung/signaalbot/main/docker-compose.yml
+
+# Create your .env
+cat > .env << 'EOF'
+SIGNAL_PHONE_NUMBER=+YOUR_PHONE_NUMBER
+ALLOWED_SENDERS=+YOUR_NUMBER,+OTHER_NUMBERS
+EOF
+```
+
+Then follow the registration and startup steps below.
+
+### 1. First-time signal-cli registration
+
+The signal-cli container needs to be registered once before starting the full stack. Its account data is stored in the `signal-data` volume and persists across restarts.
+
+```bash
+# Register a new number
+docker compose run --rm signal-cli -a +YOUR_PHONE_NUMBER register
+docker compose run --rm signal-cli -a +YOUR_PHONE_NUMBER verify 123-456
+
+# Or link to an existing Signal account
+docker compose run --rm signal-cli link -n "signaalbot"
+# Copy the printed sgnl://linkdevice?... URI, convert to QR code, and scan from the Signal app
+```
+
+### 2. Configure `.env`
+
+```
+SIGNAL_PHONE_NUMBER=+YOUR_PHONE_NUMBER
+ALLOWED_SENDERS=+YOUR_NUMBER,+OTHER_NUMBERS
+```
+
+`SIGNAL_CLI_MODE`, `SIGNAL_CLI_HOST`, `SIGNAL_CLI_PORT`, `LOG_DIR`, and `DATA_DIR` are set automatically by `docker-compose.yml` and do not need to be in `.env`.
+
+### 3. Start the stack
+
+```bash
+docker compose up -d
+```
+
+### 4. Check logs
+
+```bash
+docker compose logs -f signaalbot
+docker compose logs -f signal-cli
+```
+
+### Volumes
+
+| Volume | Contents |
+|---|---|
+| `signal-data` | signal-cli account data (registration, keys) |
+| `bot-data` | Message logs (`/data/logs`) and app data (`/data/app`) |
 
 ## Deployment as a systemd service
 

@@ -11,6 +11,24 @@ Signaalbot (*signaal* is the Dutch word for signal) is a lightweight, extensible
 
 ## Installation
 
+### Docker (recommended)
+
+Pre-built images are available on Docker Hub. You only need Docker and the compose file:
+
+```bash
+curl -O https://raw.githubusercontent.com/startung/signaalbot/main/docker-compose.yml
+```
+
+Create a `.env` file with at minimum:
+```
+SIGNAL_PHONE_NUMBER=+YOUR_PHONE_NUMBER
+ALLOWED_SENDERS=+YOUR_NUMBER
+```
+
+Then follow the [[Configuration Reference#deployment-with-docker-compose]] guide for signal-cli registration and startup.
+
+### From source
+
 ```bash
 git clone https://github.com/startung/signaalbot.git
 cd signaalbot
@@ -18,7 +36,7 @@ uv sync
 cp .env.example .env
 ```
 
-Set `SIGNAL_PHONE_NUMBER` in `.env` to the phone number registered to your bot. See [[Configuration Reference]] for all options, signal-cli setup, and deployment.
+Set `SIGNAL_PHONE_NUMBER` in `.env`. See [[Configuration Reference]] for all options, signal-cli setup, and deployment.
 
 ## Running the bot
 
