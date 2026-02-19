@@ -35,17 +35,11 @@ SIGNAL_CLI_PATH=flatpak run org.asamk.SignalCli
 
 ### Option B: Standalone binary (recommended for production)
 
-Download the latest release from the [signal-cli releases page](https://github.com/AsamK/signal-cli/releases):
+Download the native binary from the [signal-cli releases page](https://github.com/AsamK/signal-cli/releases). The native binary does not require Java.
 
 ```bash
-wget https://github.com/AsamK/signal-cli/releases/download/v0.13.12/signal-cli-0.13.12-Linux.tar.gz
-tar xf signal-cli-0.13.12-Linux.tar.gz -C /opt/
-sudo ln -s /opt/signal-cli-0.13.12/bin/signal-cli /usr/local/bin/signal-cli
-```
-
-The standalone binary requires Java (JRE 21+):
-```bash
-sudo apt install openjdk-21-jre-headless
+wget https://github.com/AsamK/signal-cli/releases/download/v0.13.24/signal-cli-0.13.24-Linux-native.tar.gz
+tar xf signal-cli-0.13.24-Linux-native.tar.gz -C /usr/local/bin/
 ```
 
 ### Register a new phone number
