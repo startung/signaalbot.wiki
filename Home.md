@@ -12,14 +12,13 @@ Signaalbot (*signaal* is the Dutch word for signal) is a lightweight, extensible
 ## Installation
 
 ```bash
-git clone https://github.com/your-username/signaalbot.git
+git clone https://github.com/startung/signaalbot.git
 cd signaalbot
 uv sync
 cp .env.example .env
-# Edit .env and set SIGNAL_PHONE_NUMBER at minimum
 ```
 
-See the [[Configuration Reference]] for all available settings.
+Set `SIGNAL_PHONE_NUMBER` in `.env` to the phone number registered to your bot. See [[Configuration Reference]] for all options, signal-cli setup, and deployment.
 
 ## Running the bot
 
@@ -32,10 +31,26 @@ uv run python -m signal_bot --cli
 
 # Enable debug logging
 uv run python -m signal_bot --debug
-# or set DEBUG=true in your .env / environment
 ```
 
-In CLI mode, messages are simulated from a fixed fake sender (`+440000000000`). Add that number to `ALLOWED_SENDERS` in your `.env` so it isn't blocked by the whitelist.
+### CLI mode
+
+The `--cli` flag starts an interactive REPL for testing command routing without signal-cli running. Messages are simulated from a fixed fake sender (`+440000000000`) - add it to `ALLOWED_SENDERS` in `.env` so it isn't blocked by the whitelist.
+
+```
+Signaalbot CLI - bot account: +441234567890
+Simulating messages from: +440000000000
+Type a message and press Enter. Ctrl+D or empty input to quit.
+
+> /help
+[bot] Available commands: ...
+> /date start
+[bot] Entered date mode. ...
+> London
+[bot] London: Thursday 2026-02-19 10:30:00 GMT
+> /date end
+[bot] Exited date mode.
+```
 
 ## Built-in commands
 
