@@ -29,8 +29,8 @@ class YourApp(CommandApp):
         return "A short description of what /yourcommand does"
 
     def handle(self, args: str, sender: str = "") -> str:
-        # args   — everything the user typed after /yourcommand
-        # sender — the sender's phone number (useful for per-user state)
+        # args   - everything the user typed after /yourcommand
+        # sender - the sender's phone number (useful for per-user state)
         return f"You said: {args}"
 ```
 
@@ -51,7 +51,7 @@ Your `/yourcommand` is now live and will appear in `/help` automatically.
 
 ## Mode support
 
-Mode support is built into the bot — no extra code is needed in your app. Users can send `/yourcommand start` to enter a persistent mode where all subsequent plain-text messages (without a `/` prefix) are forwarded directly to your app's `handle()` method. They exit with `/yourcommand end`.
+Mode support is built into the bot - no extra code is needed in your app. Users can send `/yourcommand start` to enter a persistent mode where all subsequent plain-text messages (without a `/` prefix) are forwarded directly to your app's `handle()` method. They exit with `/yourcommand end`.
 
 Mode state is stored in memory and resets when the bot restarts.
 
@@ -95,7 +95,7 @@ Then register it in `main.py` with `YourApp(data_dir=config.data_dir)`.
 
 ## Testing
 
-Tests live in `tests/`. The project follows TDD — write tests before the implementation. Use `pytest`'s `tmp_path` fixture for any app that writes files.
+Tests live in `tests/`. The project follows TDD - write tests before the implementation. Use `pytest`'s `tmp_path` fixture for any app that writes files.
 
 ```bash
 uv run pytest tests/test_your_app.py -v

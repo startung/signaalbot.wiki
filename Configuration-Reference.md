@@ -10,7 +10,7 @@ cp .env.example .env
 
 | Variable | Default | Required | Description |
 |---|---|---|---|
-| `SIGNAL_PHONE_NUMBER` | — | Yes | The phone number registered to the bot (E.164 format, e.g. `+441234567890`) |
+| `SIGNAL_PHONE_NUMBER` | - | Yes | The phone number registered to the bot (E.164 format, e.g. `+441234567890`) |
 | `SIGNAL_CLI_PATH` | `signal-cli` | No | Path or command used to invoke signal-cli. Use `flatpak run org.asamk.SignalCli` for Flatpak installs. |
 | `LOG_DIR` | `logs` | No | Directory where daily message log files are written. Created automatically if it doesn't exist. |
 | `DATA_DIR` | `data` | No | Directory where apps store persistent data (e.g. `/date` defaults). Created automatically if it doesn't exist. |
@@ -59,7 +59,7 @@ signal-cli -a +YOUR_PHONE_NUMBER verify 123-456
 
 ```bash
 signal-cli link -n "signaalbot"
-# Prints a sgnl://linkdevice?... URI — convert to QR code and scan from the Signal app
+# Prints a sgnl://linkdevice?... URI - convert to QR code and scan from the Signal app
 # qrencode -t ANSI 'sgnl://linkdevice?...'
 ```
 

@@ -36,23 +36,23 @@ signal-cli (subprocess)
 |---|---|
 | `signal_cli.py` | Wraps `signal-cli` subprocess calls. `receive()` parses NDJSON output into `Message` objects; `send()` dispatches outgoing messages. |
 | `message.py` | `Message` dataclass (sender, recipient, body, direction, timestamp) and `Direction` enum. |
-| `parser.py` | `parse_command(body)` — detects `/command args` syntax and returns a `ParsedCommand(command, args)` or `None`. |
-| `registry.py` | `AppRegistry` — maps command names to `CommandApp` instances. Raises `ValueError` on duplicate registration. |
-| `router.py` | `route_command(body, registry, sender)` — calls the parser and dispatches to the matched app. Returns `None` for non-commands or unknown commands. |
+| `parser.py` | `parse_command(body)` - detects `/command args` syntax and returns a `ParsedCommand(command, args)` or `None`. |
+| `registry.py` | `AppRegistry` - maps command names to `CommandApp` instances. Raises `ValueError` on duplicate registration. |
+| `router.py` | `route_command(body, registry, sender)` - calls the parser and dispatches to the matched app. Returns `None` for non-commands or unknown commands. |
 | `app_interface.py` | `CommandApp` abstract base class that all apps must subclass. |
-| `bot.py` | `Bot` — top-level orchestrator. Owns `SignalCli`, `AppRegistry`, the mode state dict, and the log directory. |
-| `logging.py` | `log_message(message, log_dir)` — appends a timestamped line to a daily `.txt` file. |
-| `config.py` | `Config` dataclass + `load_config()` — reads `.env` and environment variables. |
-| `main.py` | `create_bot()`, `run()`, `run_cli()` — wires everything together and starts the poll loop or interactive CLI. |
+| `bot.py` | `Bot` - top-level orchestrator. Owns `SignalCli`, `AppRegistry`, the mode state dict, and the log directory. |
+| `logging.py` | `log_message(message, log_dir)` - appends a timestamped line to a daily `.txt` file. |
+| `config.py` | `Config` dataclass + `load_config()` - reads `.env` and environment variables. |
+| `main.py` | `create_bot()`, `run()`, `run_cli()` - wires everything together and starts the poll loop or interactive CLI. |
 
 ## Mode system
 
 Mode is an in-memory per-sender state stored in `Bot._modes: dict[str, str]` (sender phone number → command name).
 
-- `/command start` — if `command` is a registered app, sets `_modes[sender] = command` and confirms to the user.
-- `/command end` — if `_modes[sender] == command`, removes the entry and confirms.
+- `/command start` - if `command` is a registered app, sets `_modes[sender] = command` and confirms to the user.
+- `/command end` - if `_modes[sender] == command`, removes the entry and confirms.
 - While in mode, plain-text messages (no `/` prefix) bypass the router and go directly to the active app's `handle()`.
-- Mode state is **not persisted** — it resets when the bot restarts.
+- Mode state is **not persisted** - it resets when the bot restarts.
 
 ## Persistence pattern
 

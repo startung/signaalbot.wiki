@@ -5,8 +5,8 @@ Signaalbot (*signaal* is the Dutch word for signal) is a lightweight, extensible
 ## Prerequisites
 
 - Python 3.13+
-- [uv](https://docs.astral.sh/uv/) — package and project manager
-- [signal-cli](https://github.com/AsamK/signal-cli) — local Signal CLI backend
+- [uv](https://docs.astral.sh/uv/) - package and project manager
+- [signal-cli](https://github.com/AsamK/signal-cli) - local Signal CLI backend
 - A phone number registered with Signal (or an existing account to link)
 
 ## Installation
@@ -27,7 +27,7 @@ See the [[Configuration Reference]] for all available settings.
 # Normal mode (requires signal-cli and a configured .env)
 uv run python -m signal_bot
 
-# Interactive CLI mode — test commands without signal-cli
+# Interactive CLI mode - test commands without signal-cli
 uv run python -m signal_bot --cli
 
 # Enable debug logging
@@ -48,6 +48,6 @@ In CLI mode, messages are simulated from a fixed fake sender (`+440000000000`). 
 
 ## Further reading
 
-- [[Configuration Reference]] — all `.env` variables, signal-cli setup, deployment
-- [[Developing a New App]] — add your own `/command` in minutes
-- [[Architecture]] — how the message flow and module system work
+- [[Configuration Reference]] - all `.env` variables, signal-cli setup, deployment
+- [[Developing a New App]] - add your own `/command` in minutes
+- [[Architecture]] - how the message flow and module system work
